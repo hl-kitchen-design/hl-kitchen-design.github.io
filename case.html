@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">完工案例｜歆倫櫥櫃 HL Design</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .case-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin: 2rem 0;
+    }
+    .case-gallery .gallery-item {
+      aspect-ratio: 4/3;
+      background: var(--light-gray);
+      overflow: hidden;
+    }
+    .case-gallery .gallery-item:first-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 16/9;
+    }
+    @media (max-width: 600px) {
+      .case-gallery { grid-template-columns: 1fr; }
+      .case-gallery .gallery-item:first-child { aspect-ratio: 4/3; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">歆倫櫥櫃<span>HL Design</span></a>
+    <ul class="nav-links">
+      <li><a href="cases/index.html">精選案例</a></li>
+      <li><a href="index.html#about">關於我們</a></li>
+      <li><a href="index.html#contact">聯絡我們</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div id="case-content">
+  <div style="height:100vh;display:flex;align-items:center;justify-content:center;">
+    <p style="color:#999;letter-spacing:.1em;">載入中...</p>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 歆倫櫥櫃工��室 HL Design Studio．All rights reserved.</p>
+</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const caseId = params.get('id');
+
+fetch('data/cases.json')
+  .then(r => r.json())
+  .then(cases => {
+    const c = cases.find(x => x.id === caseId);
+    if (!c) {
+      document.getElementById('case-content').innerHTML = '<div style="text-align:center;padding:8rem 2rem"><p>找不到此案例</p><a href="cases/index.html">← 回到所有案例</a></div>';
+      return;
+    }
+
+    document.getElementById('page-title').textContent = c.location + '｜' + c.title + '｜歆倫櫥櫃 HL Design';
+
+    const idx = cases.indexOf(c);
+    const prev = cases[idx - 1];
+    const next = cases[idx + 1];
+
+    const tagsHtml = (c.tags || []).map(t => `<span>${t}</span>`).join('');
+
+    const galleryHtml = (c.images && c.images.length > 1)
+      ? `<div class="case-gallery">${c.images.map(url => `<div class="gallery-item"><img src="${url}" alt="${c.title}" loading="lazy"></div>`).join('')}</div>`
+      : '';
+
+    const navHtml = `
+      <div class="case-nav">
+        ${prev ? `<a href="case.html?id=${prev.id}">← ${prev.location}</a>` : '<span></span>'}
+        <a href="cases/index.html">所有案例</a>
+        ${next ? `<a href="case.html?id=${next.id}">${next.location} →</a>` : '<span></span>'}
+      </div>`;
+
+    document.getElementById('case-content').innerHTML = `
+      <div class="case-hero" style="margin-top:64px">
+        <img src="${c.cover}" alt="${c.title}">
+      </div>
+      <article class="case-body">
+        <div class="case-meta">
+          <span>${c.location}</span>
+          ${tagsHtml}
+        </div>
+        <h1 class="case-heading">${c.title}</h1>
+        ${c.intro ? `<p class="case-text">${c.intro}</p>` : ''}
+        ${galleryHtml}
+        ${navHtml}
+      </article>`;
+  })
+  .catch(() => {
+    document.getElementById('case-content').innerHTML = '<div style="text-align:center;padding:8rem 2rem"><p>載入失敗，請稍後再試</p></div>';
+  });
+</script>
+</body>
+</html>
